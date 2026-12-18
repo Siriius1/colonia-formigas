@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { World } from "../sim/types";
+import { antFrame, GAIT_FRAMES } from "./antSprites";
 import { fakeEngine } from "./dev/fakeEngine";
 import { computeIndicators } from "./indicators";
 import { pointsAlong, screenToWorld } from "./input";
@@ -128,5 +129,17 @@ describe("fillTrailPixels", () => {
     fillTrailPixels(grid, out);
     expect(out[3]).toBe(0);
     expect(Array.from(out.slice(4, 8))).toEqual([214, 82, 32, 210]);
+  });
+});
+
+describe("antFrame", () => {
+  it("avança a pose com o tempo e volta ao começo do ciclo", () => {
+    expect(antFrame(0, 0)).toBe(0);
+    expect(antFrame(3, 0)).toBe(1);
+    expect(antFrame(3 * GAIT_FRAMES, 0)).toBe(0);
+  });
+
+  it("formigas vizinhas não ficam na mesma pose", () => {
+    expect(antFrame(0, 0)).not.toBe(antFrame(0, 1));
   });
 });

@@ -13,6 +13,6 @@ if (!app) {
 createApp(app, fakeEngine, {
   width: 960,
   height: 600,
-  antCount: 200,
+  antCount: 120,
   seed: 42,
 });

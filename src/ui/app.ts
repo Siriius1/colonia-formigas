@@ -74,9 +74,15 @@ export function createApp(
   `;
 
   const canvas = query<HTMLCanvasElement>(root, "canvas");
+  // Em telas com zoom (125%, 150%, retina) o canvas ganha mais pixels por
+  // unidade do mundo; o tamanho na página continua o mesmo.
+  const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(settings.width * pixelRatio);
+  canvas.height = Math.round(settings.height * pixelRatio);
+  canvas.style.width = `${settings.width}px`;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("O navegador não conseguiu criar o canvas 2D.");
-  const draw = createRenderer(ctx);
+  const draw = createRenderer(ctx, pixelRatio);
 
   let world: World = buildEmptyScene(engine, settings);
   let tool: Tool = "food";

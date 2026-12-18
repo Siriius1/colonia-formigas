@@ -1,4 +1,10 @@
 import type { PheromoneGrid, Vec2, World } from "../sim/types";
+import {
+  ANT_SCALE,
+  antFrame,
+  createAntSprites,
+  type AntSprites,
+} from "./antSprites";
 
 export const COLORS = {
   ground: "#efe6d2",
@@ -7,8 +13,6 @@ export const COLORS = {
   wall: "#5b5f66",
   food: "#4d9a3a",
   foodRing: "#2f6b22",
-  ant: "#2b2118",
-  antCarrying: "#b4441b",
   /** Feromônio deixado por quem volta com comida. */
   trailToFood: [214, 82, 32] as const,
   /** Feromônio deixado por quem explora. */
@@ -25,14 +29,15 @@ export type DrawOptions = {
 
 /**
  * Desenha o estado do mundo no canvas. Só lê o mundo: quem muda o estado é o motor.
- * O canvas tem o mesmo tamanho do mundo, então 1 unidade do mundo = 1 pixel.
+ * O canvas tem `pixelRatio` pixels por unidade do mundo (1 em telas comuns).
  */
-export function createRenderer(ctx: CanvasRenderingContext2D) {
+export function createRenderer(ctx: CanvasRenderingContext2D, pixelRatio = 1) {
   // O feromônio é desenhado num canvas pequeno (1 pixel por célula) e depois
   // ampliado com suavização: muito mais barato do que um retângulo por célula.
   const trailCanvas = document.createElement("canvas");
   const trailCtx = trailCanvas.getContext("2d");
   let trailImage: ImageData | undefined;
+  const antSprites = createAntSprites();
 
   function drawPheromone(world: World): void {
     const grid = world.pheromone;
@@ -59,6 +64,8 @@ export function createRenderer(ctx: CanvasRenderingContext2D) {
   }
 
   return function draw(world: World, options: DrawOptions): void {
+    // A partir daqui tudo é desenhado em unidades do mundo.
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.fillStyle = COLORS.ground;
     ctx.fillRect(0, 0, world.width, world.height);
 
@@ -66,7 +73,7 @@ export function createRenderer(ctx: CanvasRenderingContext2D) {
     drawObstacles(ctx, world);
     drawFood(ctx, world);
     drawNest(ctx, world);
-    drawAnts(ctx, world);
+    drawAnts(ctx, world, antSprites, pixelRatio);
     if (options.brush) drawBrush(ctx, options.brush);
   };
 }
@@ -148,26 +155,40 @@ function drawNest(ctx: CanvasRenderingContext2D, world: World): void {
   ctx.stroke();
 }
 
-function drawAnts(ctx: CanvasRenderingContext2D, world: World): void {
-  for (const ant of world.ants) {
-    const { x, y } = ant.position;
-    const cos = Math.cos(ant.heading);
-    const sin = Math.sin(ant.heading);
-
-    // Corpo alongado na direção do movimento.
-    ctx.beginPath();
-    ctx.ellipse(x, y, 3.2, 1.6, ant.heading, 0, Math.PI * 2);
-    ctx.fillStyle = ant.carryingFood ? COLORS.antCarrying : COLORS.ant;
-    ctx.fill();
-
-    if (ant.carryingFood) {
-      // Porção de comida levada à frente da cabeça.
-      ctx.beginPath();
-      ctx.arc(x + cos * 3.6, y + sin * 3.6, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = COLORS.food;
-      ctx.fill();
-    }
-  }
+function drawAnts(
+  ctx: CanvasRenderingContext2D,
+  world: World,
+  sprites: AntSprites,
+  pixelRatio: number,
+): void {
+  const s = ANT_SCALE * pixelRatio;
+  const p = pixelRatio;
+  const tick = world.stats.tick;
+  ctx.imageSmoothingEnabled = true;
+  world.ants.forEach((ant, i) => {
+    const frames = ant.carryingFood ? sprites.carrying : sprites.walking;
+    const image = frames[antFrame(tick, i)];
+    if (!image) return;
+    // Gira e escala em volta da posição da formiga numa operação só.
+    const cos = Math.cos(ant.heading) * s;
+    const sin = Math.sin(ant.heading) * s;
+    ctx.setTransform(
+      cos,
+      sin,
+      -sin,
+      cos,
+      ant.position.x * p,
+      ant.position.y * p,
+    );
+    ctx.drawImage(
+      image,
+      -sprites.originX,
+      -sprites.originY,
+      sprites.width,
+      sprites.height,
+    );
+  });
+  ctx.setTransform(p, 0, 0, p, 0, 0);
 }
 
 function drawBrush(
