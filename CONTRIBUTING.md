@@ -4,9 +4,11 @@
 
 1. Nada vai direto para a `main`. Cada entrega tem a sua branch: `sim/nome-curto` (Luiz) ou `ui/nome-curto` (Leo).
 2. Commits pequenos, no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/) e em inglês: `feat: add pheromone evaporation`, `fix: keep ants inside the map`.
-3. Abra um PR preenchendo o modelo. O outro revisa antes do merge.
+3. Abra um PR preenchendo o modelo.
+   - PRs do **Luiz**: o Leo revisa e aprova antes do merge.
+   - PRs do **Leo**: o próprio Leo revisa e faz o merge; nas etapas importantes, o Sirius (ChatGPT) também revisa.
 4. Antes de abrir o PR, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`. O CI roda os mesmos comandos.
-5. Merge com **Squash and merge**, depois apague a branch.
+5. Depois de aprovado, o autor faz o merge com **Squash and merge** e apaga a branch.
 
 ## Mudando o contrato
 
