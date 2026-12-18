@@ -37,7 +37,7 @@ Descubra com quem você está trabalhando (`git config user.name`, ou pergunte) 
 
 - Nada direto na `main`. Branch por entrega: `sim/nome-curto` (Luiz) ou `ui/nome-curto` (Leo).
 - Commits pequenos, em inglês, Conventional Commits (`feat: add pheromone evaporation`).
-- PR para a `main` preenchendo o modelo, principalmente **Decisões** (por que assim, o que foi descartado): cada um usa isso para explicar a própria parte no portfólio. O outro revisa; merge com Squash and merge.
+- PR para a `main` preenchendo o modelo, principalmente **Decisões** (por que assim, o que foi descartado): cada um usa isso para explicar a própria parte no portfólio. Revisão: os PRs do Luiz são revisados e aprovados pelo Leo; os do Leo, pelo próprio Leo e, nas etapas importantes, pelo Sirius. Merge com Squash and merge.
 - Antes do PR: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Idioma
