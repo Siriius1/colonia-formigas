@@ -5,14 +5,14 @@ import {
   createAntSprites,
   type AntSprites,
 } from "./antSprites";
+import {
+  createFoodPainter,
+  createNestImage,
+  createWallPainter,
+} from "./scenery";
 
 export const COLORS = {
   ground: "#efe6d2",
-  nest: "#7a4a24",
-  nestRing: "#5a3418",
-  wall: "#5b5f66",
-  food: "#4d9a3a",
-  foodRing: "#2f6b22",
   /** Feromônio deixado por quem volta com comida. */
   trailToFood: [214, 82, 32] as const,
   /** Feromônio deixado por quem explora. */
@@ -38,6 +38,39 @@ export function createRenderer(ctx: CanvasRenderingContext2D, pixelRatio = 1) {
   const trailCtx = trailCanvas.getContext("2d");
   let trailImage: ImageData | undefined;
   const antSprites = createAntSprites();
+  const drawFood = createFoodPainter();
+  // Paredes e formigueiro dependem do tamanho do mundo/ninho: criados quando
+  // aparecem e refeitos se o tamanho mudar.
+  let walls:
+    { key: string; draw: ReturnType<typeof createWallPainter> } | undefined;
+  let nest:
+    { radius: number; image: ReturnType<typeof createNestImage> } | undefined;
+
+  function drawWalls(world: World): void {
+    const key = `${world.width}x${world.height}`;
+    if (walls?.key !== key) {
+      walls = {
+        key,
+        draw: createWallPainter(world.width, world.height, pixelRatio),
+      };
+    }
+    walls.draw(ctx, world.obstacles);
+  }
+
+  function drawNest(world: World): void {
+    const { position, radius } = world.nest;
+    if (nest?.radius !== radius) {
+      nest = { radius, image: createNestImage(radius, pixelRatio * 2) };
+    }
+    const { canvas, size } = nest.image;
+    ctx.drawImage(
+      canvas,
+      position.x - size / 2,
+      position.y - size / 2,
+      size,
+      size,
+    );
+  }
 
   function drawPheromone(world: World): void {
     const grid = world.pheromone;
@@ -70,9 +103,9 @@ export function createRenderer(ctx: CanvasRenderingContext2D, pixelRatio = 1) {
     ctx.fillRect(0, 0, world.width, world.height);
 
     if (options.showPheromone) drawPheromone(world);
-    drawObstacles(ctx, world);
-    drawFood(ctx, world);
-    drawNest(ctx, world);
+    drawNest(world);
+    drawWalls(world);
+    drawFood(ctx, world.food);
     drawAnts(ctx, world, antSprites, pixelRatio);
     if (options.brush) drawBrush(ctx, options.brush);
   };
@@ -105,54 +138,6 @@ export function fillTrailPixels(
     // trilha até a comida (a que importa na demonstração) se destacar.
     out[p + 3] = Math.sqrt(Math.max(food, home * HOME_TRAIL_WEIGHT)) * 210;
   }
-}
-
-function drawObstacles(ctx: CanvasRenderingContext2D, world: World): void {
-  const { cols, rows, cellSize, cells } = world.obstacles;
-  ctx.fillStyle = COLORS.wall;
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      if (cells[row * cols + col] === 1) {
-        // +0.5 evita frestas entre células vizinhas.
-        ctx.fillRect(
-          col * cellSize,
-          row * cellSize,
-          cellSize + 0.5,
-          cellSize + 0.5,
-        );
-      }
-    }
-  }
-}
-
-function drawFood(ctx: CanvasRenderingContext2D, world: World): void {
-  ctx.lineWidth = 2;
-  for (const source of world.food) {
-    if (source.amount <= 0) continue;
-    ctx.beginPath();
-    ctx.arc(
-      source.position.x,
-      source.position.y,
-      source.radius,
-      0,
-      Math.PI * 2,
-    );
-    ctx.fillStyle = COLORS.food;
-    ctx.fill();
-    ctx.strokeStyle = COLORS.foodRing;
-    ctx.stroke();
-  }
-}
-
-function drawNest(ctx: CanvasRenderingContext2D, world: World): void {
-  const { position, radius } = world.nest;
-  ctx.beginPath();
-  ctx.arc(position.x, position.y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = COLORS.nest;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.nestRing;
-  ctx.stroke();
 }
 
 function drawAnts(

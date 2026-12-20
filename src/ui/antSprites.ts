@@ -12,8 +12,8 @@ export const ANT_COLORS = {
   bodyHighlight: "#5a4636",
   carryingBody: "#8a3417",
   carryingHighlight: "#c0602f",
-  food: "#5fb046",
-  foodRing: "#2f6b22",
+  food: "#e9ac3f",
+  foodRing: "#8a5512",
 };
 
 /** Poses do ciclo de passos. */

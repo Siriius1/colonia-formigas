@@ -8,6 +8,7 @@ import { pointsAlong, screenToWorld } from "./input";
 import { MAX_STEPS_PER_FRAME, planSteps, STEP_MS } from "./loop";
 import { fillTrailPixels } from "./renderer";
 import { buildTwoPassagesScene, TWO_PASSAGES } from "./scenes";
+import { visibleCrumbs } from "./scenery";
 
 const settings = { width: 960, height: 600, antCount: 50, seed: 7 };
 
@@ -141,5 +142,17 @@ describe("antFrame", () => {
 
   it("formigas vizinhas não ficam na mesma pose", () => {
     expect(antFrame(0, 0)).not.toBe(antFrame(0, 1));
+  });
+});
+
+describe("visibleCrumbs", () => {
+  it("mostra migalhas proporcionais à comida que resta", () => {
+    expect(visibleCrumbs(40, 100, 100)).toBe(40);
+    expect(visibleCrumbs(40, 50, 100)).toBe(20);
+  });
+
+  it("mostra pelo menos uma migalha enquanto houver comida, e nenhuma depois", () => {
+    expect(visibleCrumbs(40, 1, 1000)).toBe(1);
+    expect(visibleCrumbs(40, 0, 100)).toBe(0);
   });
 });
