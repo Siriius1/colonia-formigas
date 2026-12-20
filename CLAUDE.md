@@ -31,7 +31,11 @@ Descubra com quem você está trabalhando (`git config user.name`, ou pergunte) 
 - TypeScript strict + Vite + Canvas 2D + Vitest + ESLint + Prettier. CI (GitHub Actions) roda lint, typecheck, format:check, testes e build em todo PR.
 - **O motor não conhece a tela.** `src/sim` não importa nada de `src/ui` nem usa `document`/`window` (o ESLint barra). A interface só lê o estado e chama funções do motor.
 - O motor precisa ser testável sem tela. Aleatoriedade deve aceitar semente fixa, para os testes serem reproduzíveis.
-- `src/sim/types.ts` ainda é rascunho (`Vec2`, `Nest`, `World`). Mudanças nele afetam os dois lados: explique no PR e avise o outro.
+- `src/sim/types.ts` traz uma proposta do Leo (mundo, formigas, comida, grades de obstáculos e feromônio, funções do motor), que ainda aguarda a revisão do Luiz. Mudanças nele afetam os dois lados: explique no PR e avise o outro.
+
+## Estado atual
+
+Se existir `docs/HANDOFF.md`, leia antes de começar: ele diz o que já foi feito e o que falta, e traz as perguntas pendentes entre o Leo e o Luiz.
 
 ## Fluxo
 

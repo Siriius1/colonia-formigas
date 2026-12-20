@@ -20,6 +20,15 @@ body {
   flex-direction: column;
   gap: 12px;
   padding: 24px;
+  max-width: 960px;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .app h1 {
@@ -27,10 +36,52 @@ body {
   font-size: 1.25rem;
 }
 
-.app p {
+.hint,
+.legend {
   margin: 0;
   color: #6b5b4b;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.group {
+  display: flex;
+  gap: 4px;
+}
+
+.toolbar button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border: 1px solid #cdbfa6;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toolbar button:hover {
+  background: #f3ead8;
+}
+
+.toolbar button[aria-pressed="true"] {
+  background: #7a4a24;
+  border-color: #5a3418;
+  color: #fffaf0;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .world {
@@ -38,4 +89,77 @@ body {
   border-radius: 8px;
   max-width: 100%;
   height: auto;
+  touch-action: none;
+}
+
+.world[data-tool="food"] {
+  cursor: copy;
+}
+
+.world[data-tool="wall"],
+.world[data-tool="eraser"] {
+  cursor: crosshair;
+}
+
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.indicators div {
+  padding: 8px 12px;
+  border: 1px solid #e2d7c1;
+  border-radius: 8px;
+  background: #fffaf0;
+}
+
+.indicators dt {
+  font-size: 0.75rem;
+  color: #6b5b4b;
+}
+
+.indicators dd {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-left: 10px;
+}
+
+.swatch:first-child {
+  margin-left: 0;
+}
+
+.swatch.ant {
+  background: #2b2118;
+}
+
+.swatch.carrying {
+  background: #8a3417;
+}
+
+.swatch.to-food {
+  background: rgb(214 82 32 / 70%);
+  border-radius: 3px;
+}
+
+.swatch.to-home {
+  background: rgb(58 104 214 / 70%);
+  border-radius: 3px;
 }
